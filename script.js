@@ -1,28 +1,58 @@
-const glow=document.querySelector('.cursor-glow');
-window.addEventListener('mousemove',e=>{if(glow){glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px'}});
+const canHover = matchMedia('(hover:hover) and (pointer:fine)').matches;
+const reduceMotion = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-const observer=new IntersectionObserver(entries=>{
-  entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}})
-},{threshold:.12});
-document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
-
-const menuBtn=document.getElementById('menuBtn');
-const nav=document.getElementById('navLinks');
-menuBtn?.addEventListener('click',()=>{
-  const open=nav.classList.toggle('open');
-  nav.style.display=open?'flex':'';
-  if(open){
-    nav.style.position='absolute';nav.style.top='78px';nav.style.left='0';nav.style.right='0';
-    nav.style.padding='20px';nav.style.background='rgba(7,9,18,.96)';
-    nav.style.flexDirection='column';nav.style.gap='18px';nav.style.borderBottom='1px solid rgba(255,255,255,.08)';
-  }
-});
-document.querySelectorAll('#navLinks a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');if(innerWidth<=850)nav.style.display='none'}));
-
-document.querySelectorAll('.timeline-content,.skill-card,.cert').forEach(card=>{
-  card.addEventListener('mousemove',e=>{
-    const r=card.getBoundingClientRect();
-    card.style.transform=`perspective(700px) rotateX(${-(e.clientY-r.top-r.height/2)/40}deg) rotateY(${(e.clientX-r.left-r.width/2)/40}deg) translateY(-3px)`;
+/* Cursor glow (hanya perangkat dengan mouse) */
+const glow = document.querySelector('.cursor-glow');
+if (glow && canHover && !reduceMotion) {
+  window.addEventListener('mousemove', e => {
+    glow.style.left = e.clientX + 'px';
+    glow.style.top = e.clientY + 'px';
   });
-  card.addEventListener('mouseleave',()=>card.style.transform='');
-});
+}
+
+/* Reveal saat scroll */
+const reveals = document.querySelectorAll('.reveal');
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: .12 });
+  reveals.forEach(el => observer.observe(el));
+} else {
+  reveals.forEach(el => el.classList.add('visible'));
+}
+
+/* Menu mobile (murni class, gaya diatur di CSS) */
+const menuBtn = document.getElementById('menuBtn');
+const nav = document.getElementById('navLinks');
+
+function setMenu(open) {
+  nav.classList.toggle('open', open);
+  menuBtn.setAttribute('aria-expanded', String(open));
+}
+
+menuBtn?.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+matchMedia('(min-width:851px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
+
+/* Tilt 3D lewat CSS variables (tidak menimpa transform hover/reveal) */
+if (canHover && !reduceMotion) {
+  document.querySelectorAll('.tilt').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const r = card.getBoundingClientRect();
+      const rx = -(e.clientY - r.top - r.height / 2) / 40;
+      const ry = (e.clientX - r.left - r.width / 2) / 40;
+      card.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+      card.style.setProperty('--ry', ry.toFixed(2) + 'deg');
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.removeProperty('--rx');
+      card.style.removeProperty('--ry');
+    });
+  });
+}
