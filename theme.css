@@ -1,0 +1,30 @@
+/* Tema warna — muat SETELAH style.css */
+:root{--accent-btn:var(--accent)}
+:root[data-theme="emerald"]{--accent:#6ee7b7;--accent2:#2dd4bf;--bg:#06100d;--panel:#0b1a15}
+:root[data-theme="sunset"]{--accent:#fbbf24;--accent2:#fb7185;--bg:#110b09;--panel:#1c1210}
+:root[data-theme="violet"]{--accent:#d8b4fe;--accent2:#818cf8;--bg:#0c0814;--panel:#161023}
+
+/* Ganti warna yang sebelumnya ditulis langsung di style.css */
+body:before{background:radial-gradient(circle at 70% 10%,color-mix(in srgb,var(--accent2) 13%,transparent),transparent 28%),radial-gradient(circle at 10% 50%,color-mix(in srgb,var(--accent) 8%,transparent),transparent 25%)}
+.nav{background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.cursor-glow{background:radial-gradient(circle,color-mix(in srgb,var(--accent) 8%,transparent),transparent 68%)}
+.brand span,.profile-ring{border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.btn.primary{background:linear-gradient(100deg,var(--accent),var(--accent2));box-shadow:0 8px 35px color-mix(in srgb,var(--accent2) 22%,transparent)}
+.btn.primary:hover{box-shadow:0 14px 45px color-mix(in srgb,var(--accent2) 32%,transparent)}
+.orb-one{background:radial-gradient(circle,color-mix(in srgb,var(--accent2) 16%,transparent),transparent 68%)}
+.orb-two,.profile-card:before{background:radial-gradient(circle,color-mix(in srgb,var(--accent) 14%,transparent),transparent 69%)}
+.profile-card,.timeline-content{background:linear-gradient(145deg,var(--panel),var(--bg))}
+.code-window{background:var(--bg)}
+.key{color:var(--accent)}
+.timeline-dot{box-shadow:0 0 16px color-mix(in srgb,var(--accent) 35%,transparent)}
+.btn.secondary:hover,.timeline-content:hover,.skill-card:hover,.cert:hover{border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
+.quote-card{background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 6%,transparent),color-mix(in srgb,var(--accent2) 6%,transparent))}
+.quote-mark{color:color-mix(in srgb,var(--accent) 12%,transparent)}
+@media(max-width:850px){#navLinks{background:var(--bg)}}
+
+/* Tombol pemilih warna (pojok kanan bawah) */
+.theme-picker{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;align-items:center;gap:8px;padding:6px;border-radius:100px;background:var(--panel);border:1px solid var(--line)}
+.theme-picker button{width:32px;height:32px;border-radius:50%;border:2px solid transparent;cursor:pointer;color:var(--text);background:none;font-size:16px}
+.theme-picker .swatches{display:none;gap:8px}
+.theme-picker.open .swatches{display:flex}
+.theme-picker .swatches button[aria-pressed="true"]{border-color:#fff}
